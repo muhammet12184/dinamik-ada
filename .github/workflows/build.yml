@@ -1,0 +1,44 @@
+name: Build Dinamik Ada
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode
+        run: |
+          echo "Available Xcode apps:"
+          ls /Applications | grep -i Xcode || true
+          xcode-select -p
+          xcodebuild -version
+
+      - name: Build Release
+        run: |
+          xcodebuild -project DynamicIsland.xcodeproj \
+            -scheme DynamicIsland \
+            -configuration Release \
+            -derivedDataPath dd \
+            CODE_SIGN_IDENTITY=- \
+            build
+
+      - name: Zip app
+        run: |
+          APP="dd/Build/Products/Release/Dinamik Ada.app"
+          ls -la "$APP"
+          ditto -c -k --keepParent "$APP" "Dinamik-Ada.app.zip"
+          ls -lh "Dinamik-Ada.app.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dinamik-Ada
+          path: Dinamik-Ada.app.zip
