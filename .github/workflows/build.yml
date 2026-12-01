@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
 
@@ -29,6 +29,8 @@ jobs:
             -configuration Release \
             -derivedDataPath dd \
             CODE_SIGN_IDENTITY=- \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
             build
 
       - name: Zip app
